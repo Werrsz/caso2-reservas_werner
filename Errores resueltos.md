@@ -1,32 +1,9 @@
-# Reservas de salas (Caso 2, SC-701)
+# 1. Repositorio de reservas registrado como Transient
+Dónde: Reservas.Datos/RegistroDatos.cs, método AddDatos.
+Qué estaba mal: IRepositorioReservas se registraba con AddTransient, por lo que cada
+inyección creaba una lista de reservas nueva y vacía.
 
-Aplicación MVC en .NET 10 con 4 proyectos: Abstracciones, Datos, Flujo y Web.
-Los datos viven en memoria, no hay base de datos. Al detener la aplicación se reinician.
-
-## Cómo ejecutarla
-
-1. Abra `Reservas.slnx` en Visual Studio, o use la terminal en la carpeta de la solución.
-2. Configure las claves de los usuarios de demostración con User Secrets (no las escriba en archivos del proyecto):
-
-```
-cd Reservas.Web
-dotnet user-secrets init
-dotnet user-secrets set "Semilla:ClaveAdmin" "Admin2026!"
-dotnet user-secrets set "Semilla:ClaveEstudiante" "Estudiante2026!"
-```
-
-3. Ejecute `Reservas.Web` y abra http://localhost:5280
-
-## Usuarios de demostración
-
-| Correo | Rol | Clave |
-|---|---|---|
-| admin@reservas.local | Admin | Admin2026! |
-| ana@reservas.local | Estudiante | Estudiante2026! |
-| luis@reservas.local | Estudiante | Estudiante2026! |
-
-## Qué hace el sistema
-
-Cada usuario inicia sesión, ve las salas, reserva una sala en un horario, consulta y cancela sus reservas.
-El administrador puede ver todas las reservas.
-Una sala no puede tener dos reservas confirmadas que se traslapen.
+# 2. Detección de traslape incompleta
+Dónde: Reservas.Web/Controllers/ReservasController.cs, acción Crear (POST).
+Qué estaba mal: solo se verificaba si la hora de inicio de la nueva reserva caía dentro de una reserva existente. No se consideraba la hora de fin.
+Pendiente: la verificación no es atómica 

@@ -38,8 +38,8 @@ public class ReservasController : Controller
         var ocupada = _repoReservas.ObtenerTodas().Any(r =>
             r.SalaId == reserva.SalaId
             && r.Estado == EstadoReserva.Confirmada
-            && reserva.Inicio >= r.Inicio
-            && reserva.Inicio < r.Fin);
+            && reserva.Inicio < r.Fin
+            && reserva.Fin > r.Inicio);
 
         if (ocupada)
         {
