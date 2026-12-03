@@ -39,3 +39,7 @@ Qué estaba mal: cada intento de inicio de sesión escribía en el log el correo
 # 9. Open redirect en el inicio de sesión
 Dónde: Reservas.Web/Controllers/CuentaController.cs, acción Ingresar (POST).
 Qué estaba mal: tras autenticarse, el sistema redirigía a cualquier returnUrl recibido en la URL, sin comprobar que perteneciera al propio sitio.
+
+## 10. Falta de protección CSRF en los formularios
+Dónde: Reservas.Web/Program.cs (configuración de MVC).
+Qué estaba mal: aunque los formularios generaban el token antiforgery, el servidor nunca lo

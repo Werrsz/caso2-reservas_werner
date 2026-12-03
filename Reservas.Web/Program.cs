@@ -3,10 +3,11 @@ using Microsoft.AspNetCore.Authorization;
 using Reservas.Abstracciones;
 using Reservas.Datos;
 using Reservas.Flujo;
-
+using Microsoft.AspNetCore.Mvc;
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(o =>
+    o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
