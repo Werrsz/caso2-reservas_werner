@@ -33,6 +33,9 @@ Qué estaba mal: el controlador no tenía [Authorize(Roles = "Admin")]; la polí
 exige estar autenticado. El menú ocultaba el enlace a los no administradores, pero la URL seguía funcionando.
 
 # 8. Contraseñas registradas en texto plano en los logs
-- **Dónde:** Reservas.Web/Controllers/CuentaController.cs, acción Ingresar (POST).
-- **Qué estaba mal:** cada intento de inicio de sesión escribía en el log el correo y la
-  contraseña tal como el usuario la escribió.
+Dónde: Reservas.Web/Controllers/CuentaController.cs, acción Ingresar (POST).
+Qué estaba mal: cada intento de inicio de sesión escribía en el log el correo y la contraseña tal como el usuario la escribió.
+
+# 9. Open redirect en el inicio de sesión
+Dónde: Reservas.Web/Controllers/CuentaController.cs, acción Ingresar (POST).
+Qué estaba mal: tras autenticarse, el sistema redirigía a cualquier returnUrl recibido en la URL, sin comprobar que perteneciera al propio sitio.
