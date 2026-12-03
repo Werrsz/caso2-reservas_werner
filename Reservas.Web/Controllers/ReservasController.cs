@@ -47,9 +47,20 @@ public class ReservasController : Controller
     [HttpPost]
     public IActionResult Cancelar(int id)
     {
-        _servicio.Cancelar(id);
-        TempData["Exito"] = "Reserva cancelada.";
-        return RedirectToAction(nameof(Index));
+        try
+        {
+            _servicio.Cancelar(id, User.Identity!.Name!, User.IsInRole("Admin"));
+            TempData["Exito"] = "Reserva cancelada.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (NoEncontradoException)
+        {
+            return NotFound();
+        }
+        catch (AccesoDenegadoException)
+        {
+            return Forbid();
+        }
     }
 
     private void CargarSalas() => ViewBag.Salas = _servicio.ListarSalas().Where(s => s.Activa).ToList();

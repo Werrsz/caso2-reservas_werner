@@ -12,3 +12,14 @@ Pendiente: la verificación no es atómica
 Dónde:Reservas.Web/Controllers/ReservasController.cs , acción Crear (POST).
 Qué estaba mal: no se revisaba ModelState.IsValid ni se validaba que la sala existiera y
 Pendiente: mover estas reglas a la capa Flujo 
+
+# 4. Over-posting y lógica de negocio en el controlador
+Dónde:Reservas.Web/Controllers/ReservasController.cs (acción Crear) y IServicioReservas.
+Qué estaba mal:el POST recibía la entidad Reserva completa (el usuario podía mandar
+UsuarioCorreo, Estado o Id), el controlador inyectaba repositorios y hacía el chequeo de
+disponibilidad y el guardado en pasos separados, saltándose la capa Flujo.
+
+# 5. Cancelar reservas sin verificar el dueño (IDOR)
+Dónde:ServicioReservas.Cancelar y ReservasController.Cancelar.
+Qué estaba mal: cualquier usuario autenticado podía cancelar cualquier reserva enviando su id; el servicio nunca comprobaba de quién era. La AccesoDenegadoException existía sin usarse,y un id inexistente provocaba una excepción sin manejar.
+

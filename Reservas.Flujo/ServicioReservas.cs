@@ -60,9 +60,13 @@ public class ServicioReservas : IServicioReservas
         return reserva;
     }
 
-    public void Cancelar(int id)
+    public void Cancelar(int id, string correo, bool esAdmin)
     {
         var reserva = Obtener(id);
+
+        if (!esAdmin && !string.Equals(reserva.UsuarioCorreo, correo, StringComparison.OrdinalIgnoreCase))
+            throw new AccesoDenegadoException();
+
         reserva.Estado = EstadoReserva.Cancelada;
         _reservas.Actualizar(reserva);
     }
