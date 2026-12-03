@@ -23,3 +23,6 @@ disponibilidad y el guardado en pasos separados, saltándose la capa Flujo.
 Dónde:ServicioReservas.Cancelar y ReservasController.Cancelar.
 Qué estaba mal: cualquier usuario autenticado podía cancelar cualquier reserva enviando su id; el servicio nunca comprobaba de quién era. La AccesoDenegadoException existía sin usarse,y un id inexistente provocaba una excepción sin manejar.
 
+## 6. Detalle de reserva sin verificar el dueño y sin manejo de id inexistente
+Dónde: ReservasController.Detalle (y IServicioReservas).
+Qué estaba mal: cualquier usuario autenticado podía abrir el detalle de cualquier reserva cambiando el id en la URL. Además, un id inexistente producía una excepción no controlada (reserva! sobre un valor nulo en el código original).

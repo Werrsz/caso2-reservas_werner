@@ -20,7 +20,15 @@ public class ServicioReservas : IServicioReservas
 
     public Reserva Obtener(int id) =>
         _reservas.ObtenerPorId(id) ?? throw new NoEncontradoException("Reserva", id);
+    public Reserva ObtenerPara(int id, string correo, bool esAdmin)
+    {
+        var reserva = Obtener(id);
 
+        if (!esAdmin && !string.Equals(reserva.UsuarioCorreo, correo, StringComparison.OrdinalIgnoreCase))
+            throw new AccesoDenegadoException();
+
+        return reserva;
+    }
     public Reserva Crear(string correo, NuevaReservaDto dto)
     {
         var sala = _salas.ObtenerPorId(dto.SalaId);

@@ -42,7 +42,22 @@ public class ReservasController : Controller
         return View(vm);
     }
 
-    public IActionResult Detalle(int id) => View(MapearUna(_servicio.Obtener(id)));
+    public IActionResult Detalle(int id)
+    {
+        try
+        {
+            var reserva = _servicio.ObtenerPara(id, User.Identity!.Name!, User.IsInRole("Admin"));
+            return View(MapearUna(reserva));
+        }
+        catch (NoEncontradoException)
+        {
+            return NotFound();
+        }
+        catch (AccesoDenegadoException)
+        {
+            return Forbid();
+        }
+    }
 
     [HttpPost]
     public IActionResult Cancelar(int id)
