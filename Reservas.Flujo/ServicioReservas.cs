@@ -4,19 +4,61 @@ namespace Reservas.Flujo;
 
 public class ServicioReservas : IServicioReservas
 {
+    private static readonly object _candado = new();
     private readonly IRepositorioReservas _reservas;
     private readonly IRepositorioSalas _salas;
+    private readonly TimeProvider _reloj;
 
-    public ServicioReservas(IRepositorioReservas reservas, IRepositorioSalas salas)
+    public ServicioReservas(IRepositorioReservas reservas, IRepositorioSalas salas, TimeProvider reloj)
     {
         _reservas = reservas;
         _salas = salas;
+        _reloj = reloj;
     }
 
     public IReadOnlyList<Sala> ListarSalas() => _salas.ObtenerTodas();
 
     public Reserva Obtener(int id) =>
         _reservas.ObtenerPorId(id) ?? throw new NoEncontradoException("Reserva", id);
+
+    public Reserva Crear(string correo, NuevaReservaDto dto)
+    {
+        var sala = _salas.ObtenerPorId(dto.SalaId);
+        if (sala is null || !sala.Activa)
+            throw new ReglaNegocioException("La sala no existe o no está disponible.");
+        if (dto.Fin <= dto.Inicio)
+            throw new ReglaNegocioException("La hora de fin debe ser posterior a la de inicio.");
+        if (dto.Inicio < _reloj.GetLocalNow().DateTime)
+            throw new ReglaNegocioException("No se puede reservar en el pasado.");
+        var motivo = dto.Motivo?.Trim() ?? string.Empty;
+        if (motivo.Length is < 3 or > 200)
+            throw new ReglaNegocioException("El motivo debe tener entre 3 y 200 caracteres.");
+
+        var reserva = new Reserva
+        {
+            SalaId = dto.SalaId,
+            UsuarioCorreo = correo,
+            Inicio = dto.Inicio,
+            Fin = dto.Fin,
+            Motivo = motivo,
+            Estado = EstadoReserva.Confirmada
+        };
+
+        lock (_candado)
+        {
+            var ocupada = _reservas.ObtenerTodas().Any(r =>
+                r.SalaId == dto.SalaId
+                && r.Estado == EstadoReserva.Confirmada
+                && dto.Inicio < r.Fin
+                && dto.Fin > r.Inicio);
+
+            if (ocupada)
+                throw new ReglaNegocioException("La sala ya está reservada en ese horario.");
+
+            _reservas.Agregar(reserva);
+        }
+        return reserva;
+    }
 
     public void Cancelar(int id)
     {
