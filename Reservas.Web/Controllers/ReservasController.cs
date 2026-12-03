@@ -33,7 +33,22 @@ public class ReservasController : Controller
         // Si el formulario no trae el usuario, se toma el de la sesión.
         if (string.IsNullOrEmpty(reserva.UsuarioCorreo))
             reserva.UsuarioCorreo = User.Identity!.Name!;
+        var sala = _repoSalas.ObtenerPorId(reserva.SalaId);
 
+        if (sala is null || !sala.Activa)
+            ModelState.AddModelError(nameof(reserva.SalaId), "La sala no existe o no está disponible.");
+
+        if (reserva.Fin <= reserva.Inicio)
+            ModelState.AddModelError(nameof(reserva.Fin), "La hora de fin debe ser posterior a la de inicio.");
+
+        if (reserva.Inicio < DateTime.Now)
+            ModelState.AddModelError(nameof(reserva.Inicio), "No se puede reservar en el pasado.");
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Salas = _repoSalas.ObtenerTodas().Where(s => s.Activa).ToList();
+            return View(reserva);
+        }
         // ¿La sala ya está ocupada a la hora de inicio?
         var ocupada = _repoReservas.ObtenerTodas().Any(r =>
             r.SalaId == reserva.SalaId
