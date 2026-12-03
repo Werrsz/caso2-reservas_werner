@@ -15,9 +15,9 @@ builder.Services
     {
         o.LoginPath = "/Cuenta/Ingresar";
         o.AccessDeniedPath = "/Cuenta/Denegado";
-        o.ExpireTimeSpan = TimeSpan.FromDays(30);
+        o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;
-        o.Cookie.HttpOnly = false;
+        o.Cookie.HttpOnly = true;
     });
 
 builder.Services.AddAuthorization(o => o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());

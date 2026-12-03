@@ -40,6 +40,10 @@ Qué estaba mal: cada intento de inicio de sesión escribía en el log el correo
 Dónde: Reservas.Web/Controllers/CuentaController.cs, acción Ingresar (POST).
 Qué estaba mal: tras autenticarse, el sistema redirigía a cualquier returnUrl recibido en la URL, sin comprobar que perteneciera al propio sitio.
 
-## 10. Falta de protección CSRF en los formularios
+# 10. Falta de protección CSRF en los formularios
 Dónde: Reservas.Web/Program.cs (configuración de MVC).
 Qué estaba mal: aunque los formularios generaban el token antiforgery, el servidor nunca lo
+
+# 11. Cookie de sesión legible desde JavaScript y con vigencia excesiva
+Dónde: Reservas.Web/Program.cs, configuración de la cookie de autenticación.
+Qué estaba mal: Cookie.HttpOnly = false dejaba la cookie accesible a scripts del navegador, y la sesión duraba 30 días con renovación automática.
